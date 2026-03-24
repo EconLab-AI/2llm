@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: ./backend
+    volumes:
+      - markitdown-data:/app/data
+    environment:
+      - MARKITDOWN_DB_PATH=/app/data/data.db
+      - MARKITDOWN_CORS_ORIGINS=["http://localhost:3000"]
+      - MARKITDOWN_LOG_LEVEL=${LOG_LEVEL:-INFO}
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${PORT:-3000}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  markitdown-data:

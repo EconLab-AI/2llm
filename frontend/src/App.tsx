@@ -27,10 +27,18 @@ export default function App() {
   const [selected, setSelected] = useState<string | null>(null);
   const [markdown, setMarkdown] = useState("");
   const [searchResults, setSearchResults] = useState<Chunk[] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   async function refreshDocs() {
-    const docs = await listDocuments();
-    setDocuments(docs);
+    try {
+      const docs = await listDocuments();
+      setDocuments(docs);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load documents");
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => { refreshDocs(); }, []);
@@ -38,8 +46,12 @@ export default function App() {
   async function handleSelect(id: string) {
     setSelected(id);
     setSearchResults(null);
-    const doc = await getDocument(id);
-    setMarkdown(doc.full_markdown);
+    try {
+      const doc = await getDocument(id);
+      setMarkdown(doc.full_markdown);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load document");
+    }
   }
 
   function handleSearchResults(chunks: Chunk[]) {
@@ -54,6 +66,8 @@ export default function App() {
         <h1 className="text-2xl font-light tracking-wide opacity-80">
           MarkItDown Pro
         </h1>
+        {loading && <p className="text-sm opacity-40 text-center">Loading...</p>}
+        {error && <p className="text-red-400 text-sm text-center py-2">{error}</p>}
 
         {/* Input Area */}
         <GlassPanel>

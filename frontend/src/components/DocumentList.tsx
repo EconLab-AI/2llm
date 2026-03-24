@@ -19,8 +19,13 @@ type Props = {
 export function DocumentList({ documents, selected, onSelect, onRefresh }: Props) {
   async function handleDelete(e: React.MouseEvent, id: string) {
     e.stopPropagation();
-    await deleteDocument(id);
-    onRefresh();
+    if (!window.confirm("Delete this document?")) return;
+    try {
+      await deleteDocument(id);
+      onRefresh();
+    } catch {
+      alert("Failed to delete document");
+    }
   }
 
   return (

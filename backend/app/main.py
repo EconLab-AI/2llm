@@ -1,20 +1,26 @@
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api import convert, search, documents
-from app.services.storage import Storage
+from app.config import settings
+from app.deps import storage
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Storage().init_db()
-    yield
+    logging.basicConfig(level=getattr(logging, settings.log_level))
+    storage.init_db()
+    try:
+        yield
+    finally:
+        storage.close()
 
 
 app = FastAPI(title="MarkItDown Pro", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=settings.cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

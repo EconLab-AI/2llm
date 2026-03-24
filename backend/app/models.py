@@ -1,12 +1,14 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, HttpUrl, Field
 
 
 class ConvertUrlRequest(BaseModel):
-    url: str
+    url: HttpUrl
+
 
 class SearchRequest(BaseModel):
-    query: str
-    top_k: int = 3
+    query: str = Field(min_length=1)
+    top_k: int = Field(default=3, ge=1, le=20)
+
 
 class DocumentSummary(BaseModel):
     id: str
@@ -16,6 +18,7 @@ class DocumentSummary(BaseModel):
     chunk_count: int
     created_at: str
 
+
 class ChunkResult(BaseModel):
     id: str
     document_id: str
@@ -23,6 +26,7 @@ class ChunkResult(BaseModel):
     chunk_index: int
     token_count: int | None
     distance: float | None = None
+
 
 class ConvertResponse(BaseModel):
     document_id: str
